@@ -845,7 +845,7 @@ const MOVES = [
         '골반은 수평. 작업 다리 쪽 엉덩이가 따라 올라가지 않게.'] },
       { t0: 8, t1: 10, title: '탄듀 데리에르', fr: 'Tendu derrière', cues: [
         '뒤로 갈 때는 발끝이 앞장선다.',
-        '엄지발가락 쪽이 바닥에 닿게 한다. 새끼발가락으로 서지 않는다.',
+        '발끝 첫 세 발가락이 바닥에 닿게 한다. 새끼발가락으로 서지 않는다.',
         '다리를 뒤로 보내도 상체와 골반은 앞으로 기울지 않는다.',
         '돌아올 때는 뒤꿈치가 앞장선다.'] },
       { t0: 10, t1: 12, title: '탄듀 아 라 스공드', fr: 'Tendu à la seconde', cues: [
@@ -876,7 +876,7 @@ const MOVES = [
         '팔을 아 라 스공드로 열며 체중을 왼발로 완전히 옮긴다.'] },
       { t0: 4, t1: 6, title: '탄듀 데리에르', fr: 'Tendu derrière', arms: '1번 아라베스크 팔', cues: [
         '오른발을 탄듀 데리에르로 뻗는다. 발끝이 앞장선다.',
-        '왼팔(지지하는 다리 쪽)은 어깨 높이로 앞으로, 오른팔은 옆으로 조금 뒤에.',
+        '왼팔(지지하는 다리 쪽)은 앞으로 어깨~눈높이(방법마다 다름), 오른팔은 옆으로 조금 뒤에.',
         '시선은 앞쪽 손끝 너머로.'] },
       { t0: 6, t1: 8, title: '들어올리기', fr: 'Arabesque', cues: [
         '높이보다 길이: 다리를 멀리 뻗으며 뒤로 들어 올린다.',
@@ -914,7 +914,7 @@ const MISTAKES = {
   bentKnee: { label: '작업 다리 무릎이 굽음', why: '발을 뻗는 동안 무릎이 풀려 다리 라인이 끊긴다.', fix: '허벅지 앞쪽을 끌어올려 무릎을 끝까지 편 채로 바닥을 쓴다.', apply: P => { if (P.legs.R.mode !== 'plant') P.mods.workKnee = 24 * sstep(2, 20, workEl(P)); } },
   hipHike: { label: '골반이 따라 올라감', why: '다리를 옆으로 뻗을 때 작업 다리 쪽 엉덩이가 들린다.', fix: '양쪽 골반을 수평으로 두고 다리만 길게 보낸다.', apply: P => { const g = sstep(3, 25, workEl(P)); P.pelvis[1] -= 8 * g; P.spine[2] += 5 * g; } },
   noWeightShift: { label: '체중을 옮기지 않음', why: '두 발 가운데에 체중을 둔 채 다리를 뻗어 무게중심이 지지하는 발 밖에 있다.', fix: '탄듀 전에 지지하는 다리 위로 골반을 옮긴다.', apply: P => { P.w = 0.5; } },
-  hipOpen: { label: '골반이 열림', why: '다리를 높이려고 작업 다리 쪽 골반을 뒤로 돌리고 들어 올렸다.', fix: '골반은 최대한 정면에. 높이는 줄여도 된다.', apply: P => { const g = sstep(20, 90, workEl(P)); P.pelvis[2] -= 22 * g; P.pelvis[1] -= 9 * g; P.spine[4] += 10 * g; P.spine[5] += 10 * g; } },
+  hipOpen: { label: '골반이 열림', why: '다리를 높이려고 작업 다리 쪽 골반을 뒤로 돌리고 들어 올렸다.', fix: '골반은 정면에 둔다. 높이가 모자라도 골반을 열어 채우지 않는다.', apply: P => { const g = sstep(20, 90, workEl(P)); P.pelvis[2] -= 22 * g; P.pelvis[1] -= 9 * g; P.spine[4] += 10 * g; P.spine[5] += 10 * g; } },
   standingKneeBent: { label: '지지하는 다리 무릎이 굽음', why: '균형을 잡으려고 지지하는 다리 무릎이 풀린다.', fix: '허벅지 안쪽과 앞쪽을 끌어올려 지지하는 다리를 끝까지 편다.', apply: P => { P.knee += 16 * sstep(5, 60, workEl(P)); } },
   chestDrop: { label: '상체가 너무 숙여짐', why: '다리를 올리면서 가슴이 바닥을 향해 떨어진다.', fix: '등 위쪽을 들어 올려 가슴이 앞을 보게 한다.', apply: P => { const g = sstep(20, 90, workEl(P)); P.pelvis[0] += 20 * g; P.spine[0] += 8 * g; P.spine[1] += 9 * g; } },
 };
