@@ -1,11 +1,15 @@
 """Pilot GLB: MPFB 2 (CC0) lower body fitted to the ballet reference skeleton (tights + slipper materials), the stick figure
 for the upper body, and the same 7 animations as ballet_rig_poses.glb.
-usage: python3 -I build_body_glb.py ballet_poses.json lower_body.npz OUT.glb"""
+usage: python3 -I build_body_glb.py ballet_poses.json lower_body.npz OUT.glb [helpers] [correctives.npz]
+correctives.npz (from corrective.py): two morph targets on the body, Corr_Arabesque_R / _L, whose weights are keyed in every animation
+from the hips' backward lift: w = smoothstep(30 deg, 70 deg, atan2(-u.z, -u.y)), u = hip local rotation applied to (0, -1, 0)."""
 import json, struct, sys
 import numpy as np
-sys.path.insert(0, "/tmp/claude-0/-home-claude/f5f5a00f-4cae-5447-acd5-192de1b09e95/scratchpad/body")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from helpers import HELPERS, helper_rots, redistribute
 USE_HELPERS = len(sys.argv) > 4 and sys.argv[4] == "helpers"
+CORR = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
+CORR_E0, CORR_E1 = 30.0, 70.0          # deg of backward hip lift (relative to the pelvis) where the arabesque corrective starts / is full
 
 src = json.load(open(sys.argv[1])); mesh = np.load(sys.argv[2])
 meta = src['meta']; names, parents = meta['nodes'], meta['parents']
@@ -93,6 +97,19 @@ prims.append({'attributes': {'POSITION': add_acc(P.astype(np.float32), F32, 'VEC
                              'WEIGHTS_0': add_acc(W4.astype(np.float32), F32, 'VEC4', 34962)},
               'indices': add_acc(tris.astype(np.uint32).reshape(-1), U32, 'SCALAR', 34963), 'material': 0, 'mode': 4})
 tri_foot = np.zeros(len(tris), bool)
+TARGETS = []
+if CORR is not None:
+    def vnormals(X):
+        f = np.cross(X[tris[:, 1]] - X[tris[:, 0]], X[tris[:, 2]] - X[tris[:, 0]]); n = np.zeros_like(X)
+        for k in range(3): np.add.at(n, tris[:, k], f)
+        return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+    prims[0]['targets'] = []
+    for side in 'RL':
+        d = CORR['d' + side].astype(np.float64)
+        dn = vnormals(P + d) - nrm; dn[np.linalg.norm(d, axis=1) < 1e-7] = 0          # untouched vertices keep their normal exactly
+        prims[0]['targets'].append({'POSITION': add_acc(d.astype(np.float32), F32, 'VEC3', 34962, minmax=True), 'NORMAL': add_acc(dn.astype(np.float32), F32, 'VEC3', 34962)})
+        TARGETS.append(f'Corr_Arabesque_{side}')
+body_prims, prims = prims, []
 
 # ---- stick figure for the upper body only (spine, head, arms)
 stick = []
@@ -120,8 +137,8 @@ sp = np.array([p for t, j in stick for p in t], dtype=np.float32)
 sn = np.repeat(np.array([np.cross(t[1] - t[0], t[2] - t[0]) / (np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) + 1e-12) for t, j in stick]), 3, axis=0).astype(np.float32)
 sj = np.zeros((len(sp), 4), np.uint8); sj[:, 0] = np.repeat([j for t, j in stick], 3)
 sw = np.zeros((len(sp), 4), np.float32); sw[:, 0] = 1
-prims.append({'attributes': {'POSITION': add_acc(sp, F32, 'VEC3', 34962, minmax=True), 'NORMAL': add_acc(sn, F32, 'VEC3', 34962),
-                             'JOINTS_0': add_acc(sj, U8, 'VEC4', 34962), 'WEIGHTS_0': add_acc(sw, F32, 'VEC4', 34962)}, 'material': 1, 'mode': 4})
+stick_prims = [{'attributes': {'POSITION': add_acc(sp, F32, 'VEC3', 34962, minmax=True), 'NORMAL': add_acc(sn, F32, 'VEC3', 34962),
+                             'JOINTS_0': add_acc(sj, U8, 'VEC4', 34962), 'WEIGHTS_0': add_acc(sw, F32, 'VEC4', 34962)}, 'material': 1, 'mode': 4}]
 
 ibm = np.zeros((N, 16), np.float32)
 for i in range(N):
@@ -134,6 +151,13 @@ def continuous(q):
         if np.dot(q[k], q[k - 1]) < 0: q[k] = -q[k]
     return q.astype(np.float32)
 animations = []
+BODY_NODE = N                                    # the body mesh node comes right after the joints
+def corr_weight(q):
+    """backward lift of the thigh relative to the pelvis (deg) -> corrective weight"""
+    x, y, z, w = q / np.linalg.norm(q)
+    uy, uz = -(1 - 2 * (x * x + z * z)), -(2 * (y * z + x * w))      # u = R(q) (0, -1, 0): y and z components
+    e = np.degrees(np.arctan2(-uz, -uy)); t = np.clip((e - CORR_E0) / (CORR_E1 - CORR_E0), 0, 1)
+    return float(t * t * (3 - 2 * t))
 def add_anim(name, times, rots, roots, interp, extras=None):
     t_acc = add_acc(np.array(times, np.float32), F32, 'SCALAR', minmax=True); samplers, channels = [], []
     if USE_HELPERS:
@@ -145,6 +169,10 @@ def add_anim(name, times, rots, roots, interp, extras=None):
         channels.append({'sampler': len(samplers) - 1, 'target': {'node': idx[n], 'path': 'rotation'}})
     samplers.append({'input': t_acc, 'output': add_acc(np.array(roots, np.float32), F32, 'VEC3'), 'interpolation': interp})
     channels.append({'sampler': len(samplers) - 1, 'target': {'node': idx['Pelvis'], 'path': 'translation'}})
+    if TARGETS:
+        W = np.array([[corr_weight(r[base_names.index(f'Hip_{s}')]) for s in 'RL'] for r in rots[:, :len(base_names)]], np.float32)
+        samplers.append({'input': t_acc, 'output': add_acc(W.reshape(-1), F32, 'SCALAR'), 'interpolation': interp})
+        channels.append({'sampler': len(samplers) - 1, 'target': {'node': BODY_NODE, 'path': 'weights'}})
     a = {'name': name, 'samplers': samplers, 'channels': channels}
     if extras: a['extras'] = extras
     animations.append(a)
@@ -161,11 +189,16 @@ for i, n in enumerate(names):
     if children[n]: nd['children'] = [idx[c] for c in children[n]]
     nodes.append(nd)
 nodes.append({'name': 'BalletLowerBodyPilot', 'mesh': 0, 'skin': 0})
+nodes.append({'name': 'UpperBodyStick', 'mesh': 1, 'skin': 0})
 gltf = {'asset': {'version': '2.0', 'generator': 'ballet3d lower-body pilot (MPFB 2 CC0 assets fitted to the ballet reference skeleton)',
                   'copyright': 'Body mesh derived from MakeHuman/MPFB 2 assets released under CC0 1.0',
                   'extras': {'units': 'metres', 'axes': '+X figure left, +Y up, +Z forward', 'mpfb_macro': {'gender': 'female', 'age': 'young', 'muscle': 0.6, 'weight': 0.35, 'ideal_proportions': 0.6}}},
-        'scene': 0, 'scenes': [{'name': 'BalletLowerBodyPilot', 'nodes': [0, len(nodes) - 1]}], 'nodes': nodes,
-        'meshes': [{'name': 'BalletLowerBodyPilot', 'primitives': prims}], 'materials': materials,
+        'scene': 0, 'scenes': [{'name': 'BalletLowerBodyPilot', 'nodes': [0, len(nodes) - 2, len(nodes) - 1]}], 'nodes': nodes,
+        'meshes': [dict({'name': 'BalletLowerBodyPilot', 'primitives': body_prims},
+                        **({'weights': [0.0] * len(TARGETS), 'extras': {'targetNames': TARGETS,
+                            'corrective_driver': {'formula': 'w = smoothstep(e0, e1, e); e = degrees(atan2(-u.z, -u.y)); u = hip local rotation (relative to Pelvis) applied to (0, -1, 0)',
+                                                  'e0_deg': CORR_E0, 'e1_deg': CORR_E1, 'Corr_Arabesque_R': 'Hip_R', 'Corr_Arabesque_L': 'Hip_L'}}} if TARGETS else {})),
+                   {'name': 'UpperBodyStick', 'primitives': stick_prims}], 'materials': materials,
         'skins': [{'name': 'BalletRig', 'joints': list(range(N)), 'skeleton': 0, 'inverseBindMatrices': ibm_acc}],
         'animations': animations, 'accessors': accessors, 'bufferViews': views}
 while len(buf) % 4: buf += b'\0'
@@ -173,4 +206,4 @@ gltf['buffers'] = [{'byteLength': len(buf)}]
 js = json.dumps(gltf, separators=(',', ':'), ensure_ascii=False).encode('utf-8'); js += b' ' * (-len(js) % 4)
 out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(buf)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf)
 open(sys.argv[3], 'wb').write(out)
-print(sys.argv[3], len(out) // 1024, 'KB |', N, 'joints |', len(P), 'body vertices,', len(tris), 'body triangles (', int(tri_foot.sum()), 'slipper ) |', len(stick), 'stick triangles')
+print(sys.argv[3], len(out) // 1024, 'KB |', N, 'joints |', len(P), 'body vertices,', len(tris), 'body triangles |', len(stick), 'stick triangles | morph targets', TARGETS)
