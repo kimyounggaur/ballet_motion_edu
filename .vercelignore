@@ -1,2 +1,4 @@
 # 3D 모델링 작업 폴더는 공개 사이트에 배포하지 않음 (GitHub에는 그대로 남음)
 modeling/
+# 빌드가 만드는 테스트 페이지(로컬 three.js 사용)는 공개 사이트에서 제외
+tests/ballet3d_test.html
