@@ -72,7 +72,7 @@ const RELEVE = 62;
 function buildPositions(T) {
   const hw = 0.012, P = {};
   P['1'] = { L: plFromHeel(1, T, hw, 0), R: plFromHeel(-1, T, -hw, 0) };
-  P['2'] = { L: P['1'].L, R: plFromHeel(-1, T, hw - 0.30, 0) };   // left foot stays; heels ~30 cm apart
+  P['2'] = { L: P['1'].L, R: plFromHeel(-1, T, hw - 0.195, 0) };   // left foot stays; heels one foot length (0.195 m) apart
   const L1 = P['1'].L, fL = fdir(L1.phi), mL = medial(1, fL), hL = heelBackOf(L1), fR = fdir(-T);
   const crossed = (along, halfW) => {
     const M = hL.clone().addScaledVector(fL, along).addScaledVector(mL, halfW);
@@ -97,6 +97,7 @@ const ARMS = {   // w: wrist, pole: elbow direction, palm: palm normal, hand: wh
   low:    { w: [-0.075, -0.455, 0.17], pole: [1, -0.1, -0.15], palm: [-0.35, 0.45, -0.8], hand: [-0.3, -0.92, 0.25], gz: 0, gy: 0, gp: 0 },
   first:  { w: [-0.01, -0.15, 0.36], pole: [1, 0.25, -0.1], palm: [-0.4, 0.2, -0.9], hand: [-0.5, -0.25, 0.6], gz: 1, gy: 16, gp: 32 },
   second: { w: [0.44, -0.12, 0.17], pole: [0, -0.2, -1], palm: [0, -0.15, 1], hand: [0.9, -0.28, 0.3], gz: 0, gy: 0, gp: 0 },
+  secondShoulder: { w: [0.44, 0.0, 0.17], pole: [0, -0.2, -1], palm: [0, -0.15, 1], hand: [0.9, -0.1, 0.3], gz: 0, gy: 0, gp: 0 },   // 기본 포지션 전용: 어깨 높이 아 라 스공드
   demi:   { w: [0.36, -0.30, 0.12], pole: [0.2, -0.3, -1], palm: [0, -0.5, 0.85], hand: [0.6, -0.72, 0.32], gz: 0, gy: 0, gp: 0 },
   fifth:  { w: [0.01, 0.39, 0.15], pole: [1, 0.05, 0.25], palm: [-0.6, -0.75, -0.2], hand: [-0.5, -0.65, 0.3], gz: 0, gy: 0, gp: 0 },
   arabF:  { w: [-0.05, 0.04, 0.495], pole: [0.6, -1, 0], palm: [0, -1, 0.1], hand: [0.02, -0.12, 1], gz: 1, gy: 9, gp: -8 },
@@ -660,18 +661,18 @@ const MOVES = [
       [0, { w: .5, knee: 0, arms: 'low', legs: { R: F('1'), L: F('1') } }],
       [4, {}],
       [5, { w: 0, legs: { R: Gl(90) }, arms: 'first' }],
-      [6, { w: .5, legs: { R: F('2') }, arms: 'second' }],
+      [6, { w: .5, legs: { R: F('2') }, arms: 'secondShoulder' }],
       [8, {}],
       [9, { w: 0, legs: { R: Gl(90) } }],
-      [10, { w: .5, legs: { R: F('3') }, arms: { R: 'first', L: 'second' } }],
+      [10, { w: .5, legs: { R: F('3') }, arms: { R: 'first', L: 'secondShoulder' } }],
       [12, {}],
       [13, { w: 0, legs: { R: Gl(-8) } }],
-      [14, { w: .5, legs: { R: F('4') }, arms: { R: 'fifth', L: 'second' } }],
+      [14, { w: .5, legs: { R: F('4') }, arms: { R: 'fifth', L: 'secondShoulder' } }],
       [16, {}],
       [17, { w: 0, legs: { R: Gl(-8) } }],
       [18, { w: .5, legs: { R: F('5') }, arms: 'fifth' }],
       [20, {}],
-      [21, { w: 0, legs: { R: Gl(-8) }, arms: 'second' }],
+      [21, { w: 0, legs: { R: Gl(-8) }, arms: 'secondShoulder' }],
       [22, { w: .5, legs: { R: F('1') }, arms: 'low' }],
       [24, {}],
     ],
@@ -683,9 +684,9 @@ const MOVES = [
         '팔은 브라 바: 허벅지 앞에서 살짝 떨어져 둥글게, 손끝은 서로 가깝게.'] },
       { t0: 4, t1: 8, title: '2번 포지션', fr: 'Seconde', arms: '아 라 스공드', cues: [
         '오른발을 탄듀 아 라 스공드로 뻗었다가 뒤꿈치를 내려 선다.',
-        '뒤꿈치 사이 간격은 자기 발 길이의 1~1.5배.',
+        '뒤꿈치 사이 간격은 자기 발 길이 한 개만큼.',
         '골반은 두 발의 정가운데로 옮겨 체중을 반반 나눈다.',
-        '팔은 아 라 스공드: 어깨보다 조금 낮고 몸보다 조금 앞, 팔꿈치는 뒤에서 받친다.'] },
+        '팔은 아 라 스공드: 어깨 높이에서 몸보다 조금 앞, 팔꿈치는 뒤에서 받친다.'] },
       { t0: 8, t1: 12, title: '3번 포지션', fr: 'Troisième', arms: '오른팔 앙 아방 · 왼팔 아 라 스공드', cues: [
         '탄듀 아 라 스공드에서 오른발을 앞으로 닫는다.',
         '앞발 뒤꿈치를 뒷발 장심(발 가운데) 앞에 붙인다.',
