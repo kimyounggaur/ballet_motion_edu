@@ -1,0 +1,994 @@
+[
+ {
+  "pose": "P00_bind",
+  "label": "기준 자세(바인드)",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   },
+   "thigh": {
+    "n": 896,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   },
+   "knee": {
+    "n": 322,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   },
+   "shin": {
+    "n": 646,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 1,
+    "p01": 1,
+    "p99": 1,
+    "max": 1
+   }
+  }
+ },
+ {
+  "pose": "P01_first",
+  "label": "1번 포지션",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.119,
+    "p01": 0.346,
+    "p99": 4.962,
+    "max": 9.579
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.171,
+    "p01": 0.226,
+    "p99": 3.575,
+    "max": 4.853
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.816,
+    "p01": 0.85,
+    "p99": 1.206,
+    "max": 1.432
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.965,
+    "p01": 0.988,
+    "p99": 1.008,
+    "max": 1.014
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.969,
+    "p01": 0.986,
+    "p99": 1.013,
+    "max": 1.023
+   }
+  }
+ },
+ {
+  "pose": "P02_second",
+  "label": "2번 포지션",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.284,
+    "p01": 0.369,
+    "p99": 5.612,
+    "max": 10.794
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.233,
+    "p01": 0.281,
+    "p99": 4.588,
+    "max": 5.656
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.827,
+    "p01": 0.846,
+    "p99": 1.323,
+    "max": 1.532
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.951,
+    "p01": 0.966,
+    "p99": 1.059,
+    "max": 1.168
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.897,
+    "p01": 0.934,
+    "p99": 1.071,
+    "max": 1.162
+   }
+  }
+ },
+ {
+  "pose": "P03_third",
+  "label": "3번 포지션",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.156,
+    "p01": 0.343,
+    "p99": 4.633,
+    "max": 8.905
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.141,
+    "p01": 0.192,
+    "p99": 3.096,
+    "max": 4.904
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.81,
+    "p01": 0.848,
+    "p99": 1.165,
+    "max": 1.423
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.894,
+    "p01": 0.951,
+    "p99": 1.03,
+    "max": 1.087
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.883,
+    "p01": 0.946,
+    "p99": 1.048,
+    "max": 1.084
+   }
+  }
+ },
+ {
+  "pose": "P04_fourth",
+  "label": "4번 포지션",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.314,
+    "p01": 0.34,
+    "p99": 4.128,
+    "max": 7.222
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.093,
+    "p01": 0.138,
+    "p99": 3.202,
+    "max": 5.757
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.796,
+    "p01": 0.848,
+    "p99": 1.192,
+    "max": 1.54
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.835,
+    "p01": 0.898,
+    "p99": 1.072,
+    "max": 1.238
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.753,
+    "p01": 0.889,
+    "p99": 1.093,
+    "max": 1.225
+   }
+  }
+ },
+ {
+  "pose": "P05_fifth",
+  "label": "5번 포지션",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.216,
+    "p01": 0.343,
+    "p99": 4.473,
+    "max": 8.526
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.121,
+    "p01": 0.165,
+    "p99": 2.793,
+    "max": 4.939
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.807,
+    "p01": 0.845,
+    "p99": 1.164,
+    "max": 1.418
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.854,
+    "p01": 0.928,
+    "p99": 1.044,
+    "max": 1.12
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.823,
+    "p01": 0.918,
+    "p99": 1.07,
+    "max": 1.134
+   }
+  }
+ },
+ {
+  "pose": "P06_demi_plie_low",
+  "label": "드미 플리에 최저점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.47,
+    "p01": 0.474,
+    "p99": 8.801,
+    "max": 15.987
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.344,
+    "p01": 0.394,
+    "p99": 6.172,
+    "max": 8.187
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.572,
+    "p01": 0.721,
+    "p99": 1.478,
+    "max": 1.697
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.178,
+    "p01": 0.212,
+    "p99": 1.927,
+    "max": 2.353
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.325,
+    "p01": 0.723,
+    "p99": 1.731,
+    "max": 1.792
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.343,
+    "p01": 0.669,
+    "p99": 1.327,
+    "max": 1.474
+   }
+  }
+ },
+ {
+  "pose": "P07_grand_plie_low",
+  "label": "그랑 플리에 최저점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 91.54,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   },
+   "R": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 91.54,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.485,
+    "p01": 0.522,
+    "p99": 13.351,
+    "max": 23.789
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.228,
+    "p01": 0.27,
+    "p99": 7.826,
+    "max": 11.686
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.525,
+    "p01": 0.709,
+    "p99": 1.724,
+    "max": 2.094
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.04,
+    "p01": 0.129,
+    "p99": 2.258,
+    "max": 2.48
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.384,
+    "p01": 0.731,
+    "p99": 2.074,
+    "max": 2.224
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.288,
+    "p01": 0.656,
+    "p99": 1.596,
+    "max": 4.702
+   }
+  }
+ },
+ {
+  "pose": "P08_releve_top",
+  "label": "를르베 최고점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 178.37,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   },
+   "R": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 178.37,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.168,
+    "p01": 0.352,
+    "p99": 4.965,
+    "max": 9.658
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.194,
+    "p01": 0.247,
+    "p99": 3.91,
+    "max": 5.014
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.818,
+    "p01": 0.848,
+    "p99": 1.252,
+    "max": 1.476
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.645,
+    "p01": 0.756,
+    "p99": 1.342,
+    "max": 2.375
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.13,
+    "p01": 0.43,
+    "p99": 3.12,
+    "max": 12.399
+   }
+  }
+ },
+ {
+  "pose": "P09_tendu_front",
+  "label": "탄듀 앞 끝점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -3.64,
+    "solver_heel_mm": 194.31,
+    "solver_ball_mm": 24.89,
+    "solver_tip_mm": 0
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.337,
+    "p01": 0.342,
+    "p99": 5.136,
+    "max": 9.817
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.116,
+    "p01": 0.162,
+    "p99": 3.612,
+    "max": 7.647
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.815,
+    "p01": 0.85,
+    "p99": 1.187,
+    "max": 1.392
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.997,
+    "p01": 0.997,
+    "p99": 1.002,
+    "max": 1.004
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.599,
+    "p01": 0.739,
+    "p99": 1.371,
+    "max": 2.581
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.022,
+    "p01": 0.621,
+    "p99": 1.373,
+    "max": 2.668
+   }
+  }
+ },
+ {
+  "pose": "P10_tendu_side",
+  "label": "탄듀 옆 끝점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.55,
+    "solver_heel_mm": 168.01,
+    "solver_ball_mm": 27.45,
+    "solver_tip_mm": 0.08
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.341,
+    "p01": 0.369,
+    "p99": 6.1,
+    "max": 9.395
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.141,
+    "p01": 0.242,
+    "p99": 5.131,
+    "max": 8.16
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.812,
+    "p01": 0.854,
+    "p99": 1.394,
+    "max": 1.586
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.997,
+    "p01": 0.997,
+    "p99": 1.002,
+    "max": 1.004
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.599,
+    "p01": 0.739,
+    "p99": 1.371,
+    "max": 2.581
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.022,
+    "p01": 0.602,
+    "p99": 1.443,
+    "max": 2.688
+   }
+  }
+ },
+ {
+  "pose": "P11_tendu_back",
+  "label": "탄듀 뒤 끝점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -2.93,
+    "solver_heel_mm": 216.79,
+    "solver_ball_mm": 23.99,
+    "solver_tip_mm": 0
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.196,
+    "p01": 0.282,
+    "p99": 4.686,
+    "max": 9.028
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.122,
+    "p01": 0.196,
+    "p99": 3.307,
+    "max": 4.277
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.774,
+    "p01": 0.85,
+    "p99": 1.329,
+    "max": 1.602
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.997,
+    "p01": 0.997,
+    "p99": 1.002,
+    "max": 1.004
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.599,
+    "p01": 0.739,
+    "p99": 1.371,
+    "max": 2.581
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.022,
+    "p01": 0.576,
+    "p99": 1.954,
+    "max": 7.984
+   }
+  }
+ },
+ {
+  "pose": "P12_arabesque_top",
+  "label": "아라베스크 최고점",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": 866.52,
+    "solver_heel_mm": 924.89,
+    "solver_ball_mm": 879.23,
+    "solver_tip_mm": 902.07
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.055,
+    "p01": 0.059,
+    "p99": 7.489,
+    "max": 13.916
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.083,
+    "p01": 0.146,
+    "p99": 4.336,
+    "max": 6.058
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.792,
+    "p01": 0.854,
+    "p99": 1.46,
+    "max": 1.909
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.599,
+    "p01": 0.739,
+    "p99": 1.371,
+    "max": 2.581
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.022,
+    "p01": 0.602,
+    "p99": 1.443,
+    "max": 2.688
+   }
+  }
+ },
+ {
+  "pose": "P13_first_t160",
+  "label": "1번 포지션 (턴아웃 160°)",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.204,
+    "p01": 0.405,
+    "p99": 6.046,
+    "max": 11.214
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.057,
+    "p01": 0.131,
+    "p99": 4.432,
+    "max": 5.647
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.796,
+    "p01": 0.83,
+    "p99": 1.223,
+    "max": 1.466
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.97,
+    "p01": 0.989,
+    "p99": 1.007,
+    "max": 1.012
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.974,
+    "p01": 0.988,
+    "p99": 1.011,
+    "max": 1.021
+   }
+  }
+ },
+ {
+  "pose": "P14_fifth_t160",
+  "label": "5번 포지션 (턴아웃 160°)",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   },
+   "R": {
+    "mesh_lowest_mm": -0.67,
+    "solver_heel_mm": 0,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 8
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.342,
+    "p01": 0.404,
+    "p99": 5.457,
+    "max": 10.133
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.036,
+    "p01": 0.113,
+    "p99": 3.603,
+    "max": 5.564
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.786,
+    "p01": 0.83,
+    "p99": 1.168,
+    "max": 1.445
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.999,
+    "p01": 0.999,
+    "p99": 1.001,
+    "max": 1.001
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.819,
+    "p01": 0.929,
+    "p99": 1.046,
+    "max": 1.095
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.814,
+    "p01": 0.917,
+    "p99": 1.08,
+    "max": 1.138
+   }
+  }
+ },
+ {
+  "pose": "P15_grand_plie_low_t160",
+  "label": "그랑 플리에 최저점 (턴아웃 160°)",
+  "feet": {
+   "L": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 91.54,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   },
+   "R": {
+    "mesh_lowest_mm": -2.12,
+    "solver_heel_mm": 91.54,
+    "solver_ball_mm": 0,
+    "solver_tip_mm": 0
+   }
+  },
+  "area": {
+   "pelvis": {
+    "n": 180,
+    "min": 0.46,
+    "p01": 0.489,
+    "p99": 14.421,
+    "max": 25.023
+   },
+   "hip_groin": {
+    "n": 480,
+    "min": 0.136,
+    "p01": 0.195,
+    "p99": 8.638,
+    "max": 12.281
+   },
+   "thigh": {
+    "n": 896,
+    "min": 0.525,
+    "p01": 0.709,
+    "p99": 1.788,
+    "max": 2.137
+   },
+   "knee": {
+    "n": 322,
+    "min": 0.04,
+    "p01": 0.129,
+    "p99": 2.258,
+    "max": 2.48
+   },
+   "shin": {
+    "n": 646,
+    "min": 0.412,
+    "p01": 0.751,
+    "p99": 2.074,
+    "max": 2.224
+   },
+   "ankle_foot": {
+    "n": 4412,
+    "min": 0.31,
+    "p01": 0.672,
+    "p99": 1.596,
+    "max": 4.702
+   }
+  }
+ }
+]

@@ -364,6 +364,10 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 // C2 smooth minimum (cubic): equals min(a, b) once they differ by k or more, dips below it by at most k/6 where they cross
 const K_CONTACT = 0.018;   // m: how wide the ball-to-toe handover of the floor contact is blended (at most K/6 = 3 mm of clearance)
+const FLOAT_TOL = 0.0004;   // m: a brushing foot that hovers less than this counts as touching (so the ankle can stay on its authored path)
+const BALL_RUNIN = 0.014;  // m: depth of the ball's valley below which the foot meets the floor at the exact angle; before that, along its tangent
+const BALL_HAND = 0.022;   // m: how far the valley must be closed before the ball no longer shapes the foot angle (authored angle takes over)
+const TOE_RAMP0 = 0.99;    // the brushing foot's toes only stiffen over the last stretch of the stroke (see the toe cap below)
 const smin = (a, b, k) => { const d = Math.abs(a - b); return d >= k ? Math.min(a, b) : Math.min(a, b) - Math.pow(1 - d / k, 3) * k / 6; };
 const wrap180 = a => (((a + 180) % 360) + 360) % 360 - 180;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -609,6 +613,59 @@ function plantReached(pl0, H) {   // the planted foot as it really stands for a 
   }
   return { pl, fa };
 }
+/* ---------- toes against the floor ----------
+   A foot (ankle A, shin rotation qS, foot angle a, residual rotation res) with the toes at stiffness sv: the angle they are held at (th),
+   how far the floor can bend them back (tf: soft toes flatten in demi-pointe, pointed toes stay firm) and the two contact tests:
+   `reach` (held toes touch) and `pen` (bent back as far as allowed, nothing goes through). The floor contact moves from the ball to the
+   toe tip as the foot points; blending the two (instead of switching) keeps the path smooth there. */
+const footQ = (lg, a, res) => { const q = lg.qS.clone().multiply(qAx(AX, a)); if (res) q.multiply(res); return q; };
+const footBallY = (lg, a, res) => lg.A.y + BODY.ballBot.clone().applyQuaternion(footQ(lg, a, res)).y;
+const footTipY = (lg, a, res, t) => { const q = footQ(lg, a, res); return lg.A.y + BODY.ballJ.clone().applyQuaternion(q).y + BODY.toeTip.clone().applyQuaternion(q.multiply(qAx(AX, t))).y; };
+function toesAt(sv, res) {
+  const th = toeHold(sv), tf = lerp(-80, th, sstep(0.2, 1.0, sv)), ks = K_CONTACT * sstep(0.2, 0.42, sv);
+  return { th, tf,
+    reach: (l, x) => ks > 1e-4 ? smin(footBallY(l, x, res), footTipY(l, x, res, th), ks) : Math.min(footBallY(l, x, res), footTipY(l, x, res, th)),
+    pen: (l, x) => ks > 1e-4 ? smin(footBallY(l, x, res), footTipY(l, x, res, tf), ks) : Math.min(footBallY(l, x, res), footTipY(l, x, res, tf)) };
+}
+/* The toes only stiffen as far as the floor lets them at that foot angle: the stiffest setting (lowest crossing from soft to stiff)
+   for which the toes, bent back as far as that allows, are still above the floor. (Held stiffer, they would have to be pulled through it.) */
+function capStiffness(lg, a, res, sReq) {
+  if (!(sReq > 0.05)) return sReq;
+  const penS = sv => toesAt(sv, res).pen(lg, a);
+  if (penS(0) < 0) return sReq;
+  let sPrev = 0;
+  for (let i = 1; i <= 50; i++) {
+    const sv = sReq * i / 50;
+    if (penS(sv) < 0) { let sl = sPrev, sh = sv; for (let j = 0; j < 26; j++) { const m = (sl + sh) / 2; if (penS(m) >= 0) sl = m; else sh = m; } return sl; }
+    sPrev = sv;
+  }
+  return sReq;
+}
+/* A raised foot close to the floor (the leg leaving or reaching it): the toes meet the floor exactly as a sliding foot's do — they curl just
+   enough to keep the tip above it — and open again as the foot clears it, over TOE_OPEN mm of height. So a foot that leaves or lands on the
+   floor carries the same toes out of / into the slide, instead of snapping between two shapes at the switch. */
+const TOE_OPEN = 0.018;     // m: how far the foot has to clear the floor before the toes are free again
+const TOE_RUNIN = 0.004;   // m: depth below which the curl follows its tangent instead of the exact curve (which starts with an infinite slope)
+function airToes(lp, sReq) {
+  const th = toeHold(sReq), lo = -80;
+  const tipAt = t => lp.ballJ.y + BODY.toeTip.clone().applyQuaternion(lp.qFoot.clone().multiply(qAx(AX, t))).y;
+  const f0 = tipAt(0), f90 = tipAt(90), f180 = tipAt(180);
+  const h = (f0 + f180) / 2, C = (f0 - f180) / 2, S = f90 - h, R = Math.hypot(C, S);
+  if (R < 1e-9) return undefined;
+  const tip = t => h + C * Math.cos(t * D2R) + S * Math.sin(t * D2R);
+  const ag = ((Math.atan2(S, C) * R2D + 360) % 360) - 180;                 // toe angle of the lowest tip
+  const av = (ag >= lo && ag <= th) ? ag : (tip(lo) < tip(th) ? lo : th);  // lowest tip within the toes' range
+  const c = tip(av);                                                       // its height: below 0, the floor rules some toe angles out
+  // the toes curl away from the lowest-tip angle by theta: the exact half-width of the angles the floor rules out is acos(1 − depth/R)
+  const D1 = Math.min(TOE_RUNIN, 0.9 * R), th1 = Math.acos(clamp(1 - D1 / R, -1, 1)), dth = 1 / (R * Math.sin(th1) + 1e-12);
+  const depth = -c;
+  const theta = depth >= D1 ? Math.acos(clamp(1 - depth / R, -1, 1)) : Math.max(0, th1 + dth * (depth - D1));
+  const dEnd = D1 - th1 / dth;                                             // depth where the tangent reaches zero (negative: the foot is clear)
+  const cEnd = -dEnd;                                                      // = clearance at which the curl has fully gone
+  if (c >= cEnd + TOE_OPEN) return undefined;                              // clear of the floor: free toes
+  const curled = Math.max(lo, Math.min(th, ag - theta * R2D));
+  return lerp(curled, th, sstep(cEnd, cEnd + TOE_OPEN, c));
+}
 function legPose(side, H, Bq, L, mods, key) {
   let lp;
   if (L.mode === 'plant') {
@@ -638,25 +695,30 @@ function legPose(side, H, Bq, L, mods, key) {
       const ik = ik2(H, At, BODY.thigh, BODY.shin, pole);
       return { K: ik.mid, A: ik.end, qT: basisQuat(H.clone().sub(ik.mid), pole), qS: basisQuat(ik.mid.clone().sub(ik.end), pole) };
     };
-    const tHold = toeHold(fk.s);
-    const tFlex = lerp(-80, tHold, sstep(0.2, 1.0, fk.s));   // soft toes flatten in demi-pointe; pointed toes stay firm
-    const footAt = (lg, a) => { const qF = lg.qS.clone().multiply(qAx(AX, a)); if (fk.res) qF.multiply(fk.res); return qF; };
-    const ballY = (lg, a) => lg.A.y + BODY.ballBot.clone().applyQuaternion(footAt(lg, a)).y;
-    const tipY = (lg, a, t) => { const qF = footAt(lg, a); return lg.A.y + BODY.ballJ.clone().applyQuaternion(qF).y + BODY.toeTip.clone().applyQuaternion(qF.multiply(qAx(AX, t))).y; };
-    let lg = legAt(r0), a = fk.a;
-    // the floor contact moves from the ball to the toe tip as the foot points; blending the two (instead of switching) keeps the
-    // ankle's path smooth there. A flat foot has nothing to blend, so the softness fades in with the pointing.
-    const kS = K_CONTACT * sstep(0.2, 0.42, fk.s);
-    const reach = (l, x) => kS > 1e-4 ? smin(ballY(l, x), tipY(l, x, tHold), kS) : Math.min(ballY(l, x), tipY(l, x, tHold));
-    const pen = (l, x) => kS > 1e-4 ? smin(ballY(l, x), tipY(l, x, tFlex), kS) : Math.min(ballY(l, x), tipY(l, x, tFlex));
+    const footAt = (lg, a) => footQ(lg, a, fk.res);
+    const ballY = (lg, a) => footBallY(lg, a, fk.res);
+    let lg = legAt(r0), a = fk.a, sE = fk.s;
     const dbg = { r0, br: 0, r: r0, a0: a };
+    // 0) Where the foot is allowed to be, solved in closed form so the ankle never has to be pulled off its authored path to make room:
+    //    The ball's height is a sinusoid of the foot angle, P + Rm·cos(angle − phi): a valley of depth D = Rm − P at angle av, closed once the
+    //    ankle is high enough (D ≤ 0). Where the valley is open the ball rests at its edge (the contact angle av − theta); theta follows the exact
+    //    curve once D ≥ BALL_RUNIN and its tangent before that (the ball hovers by a few mm at most, the angle has no square-root rush at the fold).
+    {
+      const f0 = ballY(lg, 0), f90 = ballY(lg, 90), f180 = ballY(lg, 180), P = (f0 + f180) / 2, Cc = (f0 - f180) / 2, Ss = f90 - P, Rm = Math.hypot(Cc, Ss);
+      const av = ((Math.atan2(Ss, Cc) * R2D + 360) % 360) - 180, DD = Rm - P;
+      const D1 = Math.min(BALL_RUNIN, 0.9 * Rm), th1 = Math.acos(clamp(1 - D1 / Rm, -1, 1)), dth = 1 / (Rm * Math.sin(th1) + 1e-12);
+      const theta = DD >= D1 ? Math.acos(clamp(1 - DD / Rm, -1, 1)) : Math.max(0, th1 + dth * (DD - D1));
+      a = Math.min(a, lerp(av - theta * R2D, a, sstep(0, -BALL_HAND, DD)));
+    }
+    sE = capStiffness(lg, a, fk.res, sE);   // the toes only stiffen as far as the floor lets them (see capStiffness)
+    const T = toesAt(sE, fk.res), tHold = T.th, tFlex = T.tf, reach = T.reach, pen = T.pen;
     // 1) floating: neither the ball nor the toes reach the floor → point just enough to touch (only ever pointing further:
     //    past the foot's lowest tip position a second, 'relaxing' solution exists and the foot would hop between the two)
-    if (reach(lg, a) > 0) { a = nearestRootUp(x => reach(lg, x), a, 92); dbg.br |= 1; }
+    if (reach(lg, a) > FLOAT_TOL) { a = nearestRootUp(x => reach(lg, x) - FLOAT_TOL, a, 92); dbg.br |= 1; }
     let rCur = r0;
-    if (reach(lg, a) > 1e-5) {   // a shortened leg (bent knee, hips placed elsewhere) can't get there: the foot lands closer in
+    if (reach(lg, a) > FLOAT_TOL + 1e-5) {   // a shortened leg (bent knee, hips placed elsewhere) can't get there: the foot lands closer in
       let rl = 0, rh = r0;
-      for (let j = 0; j < 24; j++) { const m = (rl + rh) / 2; if (reach(legAt(m), a) > 0) rh = m; else rl = m; }
+      for (let j = 0; j < 24; j++) { const m = (rl + rh) / 2; if (reach(legAt(m), a) > FLOAT_TOL) rh = m; else rl = m; }
       lg = legAt(rl); rCur = rl; dbg.br |= 2; dbg.r = rl;
     }
     // 2) going through the floor in a way the toes can't absorb: near the standing leg the foot relaxes;
@@ -674,9 +736,9 @@ function legPose(side, H, Bq, L, mods, key) {
         lg = legAt(rh); dbg.r = rh;
       }
     }
-    dbg.a = a; dbg.tFlex = tFlex; dbg.s = fk.s;
+    dbg.a = a; dbg.tFlex = tFlex; dbg.s = sE;
     const qF = footAt(lg, a);
-    lp = { mode: 'slide', H, K: lg.K, A: lg.A, qThigh: lg.qT, qShin: lg.qS, qFoot: qF, ballJ: lg.A.clone().add(BODY.ballJ.clone().applyQuaternion(qF)), s: fk.s, a, toeLimit: tFlex, dbg };
+    lp = { mode: 'slide', H, K: lg.K, A: lg.A, qThigh: lg.qT, qShin: lg.qS, qFoot: qF, ballJ: lg.A.clone().add(BODY.ballJ.clone().applyQuaternion(qF)), s: sE, a, toeLimit: tFlex, dbg };
   } else {
     // glide (key poses): the foot keeps its authored shape and the leg's elevation is solved so it just touches the floor.
     // air: FK; only lifted if it would touch the floor.
@@ -693,8 +755,9 @@ function legPose(side, H, Bq, L, mods, key) {
     lp = evalEl(el);
     lp.mode = L.mode; lp.s = fk.s; lp.el = el; lp.a = fk.a;
     lp.fk = Object.assign({}, fk, { d: dirAzEl(side, az, el) });
+    if (L.mode === 'air' && lp.A.y < 0.32) lp.toeFixed = airToes(lp, fk.s);
   }
-  const t = toeAngle(lp.qFoot, lp.ballJ, lp.s, lp.toeLimit);
+  const t = lp.toeFixed !== undefined ? lp.toeFixed : toeAngle(lp.qFoot, lp.ballJ, lp.s, lp.toeLimit);
   lp.toe = t; lp.qToe = lp.qFoot.clone().multiply(qAx(AX, t));
   lp.heelPt = lp.A.clone().add(BODY.heel.clone().applyQuaternion(lp.qFoot));
   lp.ballPt = lp.A.clone().add(BODY.ballBot.clone().applyQuaternion(lp.qFoot));
@@ -1377,7 +1440,7 @@ function evalParams(C, t, opt) {
         const span = Math.hypot(Ao.x - Ac.x, Ao.z - Ac.z) || 1e-6;
         const prog = clamp(Math.hypot(g(`l${s}Ax`) - Ac.x, g(`l${s}Az`) - Ac.z) / span, 0, 1);
         fk.a = lerp(C.fks[kc][s].a, C.fks[ko][s].a, sstep(0.25, 1, prog));
-        fk.s = lerp(C.fks[kc][s].s, C.fks[ko][s].s, sstep(0.3, 1, prog));
+        fk.s = lerp(C.fks[kc][s].s, C.fks[ko][s].s, sstep(TOE_RAMP0, 1, prog));
         // only a closed position that carries weight on this foot has one roll to settle into; with the foot unweighted (tendu closing
         // to 1st) the roll is whatever the standing leg last needed and is simply carried on
         const sh = s === 'R' ? C.keyParams[kc].w : 1 - C.keyParams[kc].w;
