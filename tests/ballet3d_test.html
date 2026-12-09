@@ -644,10 +644,18 @@ function capStiffness(lg, a, res, sReq) {
 }
 /* A raised foot close to the floor (the leg leaving or reaching it): the toes meet the floor exactly as a sliding foot's do — they curl just
    enough to keep the tip above it — and open again as the foot clears it, over TOE_OPEN mm of height. So a foot that leaves or lands on the
-   floor carries the same toes out of / into the slide, instead of snapping between two shapes at the switch. */
+   floor carries the same toes out of / into the slide, instead of snapping between two shapes at the switch.
+   Fully pointed toes (s = 1, the arabesque's) are not curled: the last stretch of the slide has already opened them to the authored point
+   (see legPose, step 3) and the leg's elevation is solved with them at that angle, so they leave and reach the floor as they are. */
 const TOE_OPEN = 0.018;     // m: how far the foot has to clear the floor before the toes are free again
 const TOE_RUNIN = 0.004;   // m: depth below which the curl follows its tangent instead of the exact curve (which starts with an infinite slope)
 function airToes(lp, sReq) {
+  const w = sstep(0.9, 1, sReq);   // how fully pointed: the curl gives way to the held toes as the stiffness reaches 1
+  if (w >= 1) return undefined;
+  const r = airCurl(lp, sReq);
+  return r === undefined || w <= 0 ? r : lerp(r, toeHold(sReq), w);
+}
+function airCurl(lp, sReq) {
   const th = toeHold(sReq), lo = -80;
   const tipAt = t => lp.ballJ.y + BODY.toeTip.clone().applyQuaternion(lp.qFoot.clone().multiply(qAx(AX, t))).y;
   const f0 = tipAt(0), f90 = tipAt(90), f180 = tipAt(180);
@@ -737,13 +745,14 @@ function legPose(side, H, Bq, L, mods, key) {
         lg = legAt(rh); dbg.r = rh;
       }
     }
-    // 3) the last stretch of a stroke that turns round at a pointed key pose (the apex of a tendu): the toes open from where the floor holds
-    //    them (bent back) to the authored point. The tip's height is a sinusoid of the toe angle, so between the two lies an arc of angles the
+    // 3) the last stretch of a stroke that ends at a pointed key pose (the apex of a tendu, or where the arabesque's foot leaves / reaches the
+    //    floor): the toes open from where the floor holds them (bent back) to the authored point. The tip's height is a sinusoid of the toe angle, so between the two lies an arc of angles the
     //    floor rules out (the toes can't swing across it without pressing in a few mm). The toe pad gives way by up to TOE_PAD; where that is
     //    not enough the foot eases off or pushes by up to UNFOLD_AMAX at the ankle, which is also what puts the tip back on the floor at the apex.
     //    The ankle stays on its authored path throughout. Where even that cannot keep the tip within TOE_PEN_MAX (a hip that never shifted, or a
     //    pelvis that is still settling after a jump in time) the toes open only as far as the floor lets them, and the last frame of the stroke
-    //    takes the rest.
+    //    takes the rest. Where the ankle is still moving fast at the key (the arabesque's lift-off and landing) the window is only one or two
+    //    frames wide, so the toes open (or close) in that many frames; the leg then goes on in the air with them as they are (see airToes).
     let toeFix;
     const un = L.unfold || 0, aPre = a;
     let unEff = 0;
@@ -1481,10 +1490,9 @@ function evalParams(C, t, opt) {
         const prog = clamp(Math.hypot(g(`l${s}Ax`) - Ac.x, g(`l${s}Az`) - Ac.z) / span, 0, 1);
         fk.a = lerp(C.fks[kc][s].a, C.fks[ko][s].a, sstep(0.25, 1, prog));
         fk.s = lerp(C.fks[kc][s].s, C.fks[ko][s].s, sstep(TOE_RAMP0, 1, prog));
-        // the toes open at the apex only if the foot stays on the floor on the far side of that key (tendu out and back); a foot that lifts off
-        // or lands there opens / curls its toes in the air instead (see airToes)
-        const kf = ko === k + 1 ? k + 2 : k - 1, farAir = C.keyParams[kf] !== undefined && C.keyParams[kf].legs[s].mode === 'air';
-        if (!farAir) { unfold = sstep(UNFOLD0, 1, prog); sOpen = C.fks[ko][s].s; }
+        // the toes open to the authored point at the open key, whether the foot goes on along the floor there (tendu out and back) or
+        // leaves / reaches it (the arabesque's lift-off and landing: its pointed toes stay open in the air, see airToes)
+        unfold = sstep(UNFOLD0, 1, prog); sOpen = C.fks[ko][s].s;
         // only a closed position that carries weight on this foot has one roll to settle into; with the foot unweighted (tendu closing
         // to 1st) the roll is whatever the standing leg last needed and is simply carried on
         const sh = s === 'R' ? C.keyParams[kc].w : 1 - C.keyParams[kc].w;
