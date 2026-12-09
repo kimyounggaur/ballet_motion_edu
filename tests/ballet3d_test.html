@@ -365,6 +365,10 @@ const FLOAT_TOL = 0.0004;   // m: a brushing foot that hovers less than this cou
 const BALL_RUNIN = 0.014;  // m: depth of the ball's valley below which the foot meets the floor at the exact angle; before that, along its tangent
 const BALL_HAND = 0.022;   // m: how far the valley must be closed before the ball no longer shapes the foot angle (authored angle takes over)
 const TOE_RAMP0 = 0.99;    // the brushing foot's toes only stiffen over the last stretch of the stroke (see the toe cap below)
+const UNFOLD0 = 0.98;       // share of the ankle's path from which the toes open to the authored point (see legPose, step 3)
+const TOE_PAD = 0.0025;     // m: how far the toe tip may press into the floor while the toes open (the pad of the toe gives way)
+const UNFOLD_AMAX = 4;      // deg: how far the foot angle may ease off or push at the ankle to keep the tip within that band
+const TOE_PEN_MAX = 0.003;   // m: the most the toe tip may press in before the toes stay bent instead (a pose where the floor is far in the way)
 const smin = (a, b, k) => { const d = Math.abs(a - b); return d >= k ? Math.min(a, b) : Math.min(a, b) - Math.pow(1 - d / k, 3) * k / 6; };
 const wrap180 = a => (((a + 180) % 360) + 360) % 360 - 180;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -733,9 +737,47 @@ function legPose(side, H, Bq, L, mods, key) {
         lg = legAt(rh); dbg.r = rh;
       }
     }
-    dbg.a = a; dbg.tFlex = tFlex; dbg.s = sE;
+    // 3) the last stretch of a stroke that turns round at a pointed key pose (the apex of a tendu): the toes open from where the floor holds
+    //    them (bent back) to the authored point. The tip's height is a sinusoid of the toe angle, so between the two lies an arc of angles the
+    //    floor rules out (the toes can't swing across it without pressing in a few mm). The toe pad gives way by up to TOE_PAD; where that is
+    //    not enough the foot eases off or pushes by up to UNFOLD_AMAX at the ankle, which is also what puts the tip back on the floor at the apex.
+    //    The ankle stays on its authored path throughout. Where even that cannot keep the tip within TOE_PEN_MAX (a hip that never shifted, or a
+    //    pelvis that is still settling after a jump in time) the toes open only as far as the floor lets them, and the last frame of the stroke
+    //    takes the rest.
+    let toeFix;
+    const un = L.unfold || 0, aPre = a;
+    let unEff = 0;
+    if (un > 0) {
+      const sOpen = L.sOpen === undefined ? 1 : L.sOpen;
+      const q0 = footAt(lg, aPre), t0 = toeAngle(q0, lg.A.clone().add(BODY.ballJ.clone().applyQuaternion(q0)), sE, tFlex);   // where the floor leaves them
+      const solveAt = u => {   // toes opened by the share u: the foot angle that keeps the tip within [-TOE_PAD, FLOAT_TOL] of the floor, and how it ends up
+        const tg = lerp(t0, toeHold(sOpen), u), ksU = K_CONTACT * sstep(0.2, 0.42, lerp(sE, sOpen, u));
+        const touch = x => { const b = ballY(lg, x), p = footTipY(lg, x, fk.res, tg); return ksU > 1e-4 ? smin(b, p, ksU) : Math.min(b, p); };
+        const v = touch(aPre);
+        let x = aPre;
+        if (v < -TOE_PAD || v > FLOAT_TOL) {
+          const goal = v < 0 ? -TOE_PAD : FLOAT_TOL, aLo = aPre - UNFOLD_AMAX, aHi = aPre + UNFOLD_AMAX;
+          x = nearestRoot2(y => touch(y) - goal, aPre, aLo, aHi);
+          if (Math.abs(touch(x) - goal) > 1e-5) {   // no angle within reach gets there: take the one that comes closest
+            x = aPre; let best = Math.abs(v - goal);
+            for (let y = aLo; y <= aHi; y += 0.25) { const e = Math.abs(touch(y) - goal); if (e < best) { best = e; x = y; } }
+          }
+        }
+        return { tg, a: x, v: touch(x) };
+      };
+      let r = solveAt(un); unEff = un;
+      if (r.v < -TOE_PEN_MAX) {   // a pose where the floor is too far in the way (a hip that never shifted, ...): the toes open as far as it lets them
+        let lo = 0, hi = un; r = solveAt(0);
+        for (let i = 1; i <= 12; i++) { const u = un * i / 12, q = solveAt(u); if (q.v < -TOE_PEN_MAX) { hi = u; break; } lo = u; r = q; }
+        if (hi < un) { for (let j = 0; j < 8; j++) { const m = (lo + hi) / 2, q = solveAt(m); if (q.v >= -TOE_PEN_MAX) { lo = m; r = q; } else hi = m; } }
+        unEff = lo;
+      }
+      a = r.a; toeFix = r.tg;
+    }
+    dbg.a = a; dbg.tFlex = tFlex; dbg.s = sE; dbg.un = un; dbg.unEff = unEff; dbg.aPre = aPre;
     const qF = footAt(lg, a);
     lp = { mode: 'slide', H, K: lg.K, A: lg.A, qThigh: lg.qT, qShin: lg.qS, qFoot: qF, ballJ: lg.A.clone().add(BODY.ballJ.clone().applyQuaternion(qF)), s: sE, a, toeLimit: tFlex, dbg };
+    if (toeFix !== undefined) lp.toeFixed = toeFix;
   } else {
     // glide (key poses): the foot keeps its authored shape and the leg's elevation is solved so it just touches the floor.
     // air: FK; only lifted if it would touch the floor.
@@ -1429,6 +1471,7 @@ function evalParams(C, t, opt) {
       };
       const contact = m0 !== 'air' && m1 !== 'air';
       let omega = 0, rollClosed = 0;   // how much the pelvic roll already is the one of this foot's closed position (see solvePose)
+      let unfold = 0, sOpen = 1;       // how far the brushing foot is into the last stretch of its stroke (the toes unfold there, see legPose)
       if (contact && (m0 === 'plant') !== (m1 === 'plant')) {
         // brushing out of / into a closed position: the floor shapes the foot; the full point arrives over the
         // last stretch of the ankle's path (measured by distance travelled, not by time)
@@ -1438,6 +1481,10 @@ function evalParams(C, t, opt) {
         const prog = clamp(Math.hypot(g(`l${s}Ax`) - Ac.x, g(`l${s}Az`) - Ac.z) / span, 0, 1);
         fk.a = lerp(C.fks[kc][s].a, C.fks[ko][s].a, sstep(0.25, 1, prog));
         fk.s = lerp(C.fks[kc][s].s, C.fks[ko][s].s, sstep(TOE_RAMP0, 1, prog));
+        // the toes open at the apex only if the foot stays on the floor on the far side of that key (tendu out and back); a foot that lifts off
+        // or lands there opens / curls its toes in the air instead (see airToes)
+        const kf = ko === k + 1 ? k + 2 : k - 1, farAir = C.keyParams[kf] !== undefined && C.keyParams[kf].legs[s].mode === 'air';
+        if (!farAir) { unfold = sstep(UNFOLD0, 1, prog); sOpen = C.fks[ko][s].s; }
         // only a closed position that carries weight on this foot has one roll to settle into; with the foot unweighted (tendu closing
         // to 1st) the roll is whatever the standing leg last needed and is simply carried on
         const sh = s === 'R' ? C.keyParams[kc].w : 1 - C.keyParams[kc].w;
@@ -1446,7 +1493,7 @@ function evalParams(C, t, opt) {
       const azHint = (C.keyParams[k + 1].legs[s].azHint !== undefined) ? C.keyParams[k + 1].legs[s].azHint : C.keyParams[k].legs[s].azHint;
       const balPl = m1 === 'plant' ? C.keyParams[k + 1].legs[s].pl : m0 === 'plant' ? C.keyParams[k].legs[s].pl : (C.keyParams[k + 1].legs[s].balPl || C.keyParams[k].legs[s].balPl);
       P.legs[s] = contact
-        ? { mode: 'slide', fk, ankle: { x: g(`l${s}Ax`), z: g(`l${s}Az`) }, balPl, omega, rollClosed }
+        ? { mode: 'slide', fk, ankle: { x: g(`l${s}Ax`), z: g(`l${s}Az`) }, balPl, omega, rollClosed, unfold, sOpen }
         : { mode: 'air', fk, azHint, balPl };
     }
   }
